@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="id"><head><base target="_top"><meta charset="utf-8">
+<style>
+:root{--p:#004287;--soft:#eff4ff;--ln:#c2c6d3;--tx:#0b1c30}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:#f8f9ff;color:var(--tx)}
+header{background:var(--p);color:#fff;padding:28px 16px}header div,main{max-width:1100px;margin:auto}
+h1{margin:0;font-size:clamp(22px,4vw,32px)}main{padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:#fff;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.th{aspect-ratio:16/9;width:100%;object-fit:cover;display:block;background:linear-gradient(135deg,#1e5aa8,#712ae2)}
+.card div{padding:12px}.card small{color:#424751}
+button{font:inherit;min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:var(--p);color:#fff;cursor:pointer}
+button.alt{background:var(--soft);color:var(--p)}:focus-visible{outline:3px solid #8a4cfc}
+#ov{position:fixed;inset:0;background:rgba(11,28,48,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#ov section{background:#fff;border-radius:12px;padding:24px;max-width:380px;text-align:center}
+#pl{position:fixed;right:12px;bottom:12px;width:216px;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:8px;display:none;z-index:5}
+#pl p{margin:8px 0 0;display:flex;gap:6px;align-items:center;font-size:13px}
+</style></head><body>
+<header><div><h1>Informasi Penugasan APIP</h1><p style="margin:4px 0 0">Inspektorat Daerah Kabupaten Sumedang</p></div></header>
+<main><div id="isi" class="grid" aria-live="polite"><p>Memuat…</p></div></main>
+<div id="ov" role="dialog" aria-label="Musik latar"><section><h2>Selamat datang</h2><p>Putar musik latar? Anda dapat mematikannya kapan saja.</p>
+<button id="ya">Putar musik</button> <button id="tdk" class="alt">Tanpa musik</button></section></div>
+<div id="pl"><div id="yt"></div><p><button id="mt" class="alt" aria-pressed="false">Matikan suara</button><span>Musik latar</span></p></div>
+<script>
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let P=null,bisu=false;
+function musik(id){
+  const ov=document.getElementById('ov'),pl=document.getElementById('pl');ov.style.display='flex';
+  window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('yt',{width:200,height:200,videoId:id,playerVars:{playsinline:1,rel:0},
+    events:{onReady:()=>P.setVolume(40),onStateChange:e=>{if(e.data===0)P.playVideo();}}});};
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
+  document.getElementById('ya').onclick=()=>{ov.style.display='none';pl.style.display='block';const t=setInterval(()=>{if(P&&P.playVideo){P.playVideo();clearInterval(t);}},200);};
+  document.getElementById('tdk').onclick=()=>{ov.style.display='none';};
+  document.getElementById('mt').onclick=e=>{if(!P||!P.mute)return;bisu=!bisu;bisu?P.mute():P.unMute();e.target.textContent=bisu?'Nyalakan suara':'Matikan suara';e.target.setAttribute('aria-pressed',bisu);};
+}
+google.script.run.withSuccessHandler(d=>{
+  document.getElementById('isi').innerHTML=d.item.length?d.item.map(x=>`<article class="card">${x.t?`<img class="th" loading="lazy" alt="" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.t)}&sz=w800">`:'<div class="th"></div>'}<div><b>${E(x.u)}</b><br><small>${E(x.p)} · ${E(x.m)} s.d. ${E(x.s)}</small></div></article>`).join(''):'<p>Belum ada informasi yang dipublikasikan.</p>';
+  if(d.musik)musik(d.musik);
+}).withFailureHandler(()=>{document.getElementById('isi').innerHTML='<p>Informasi tidak dapat dimuat. Coba lagi nanti.</p>';}).dataPublik();
+</script></body></html>

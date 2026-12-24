@@ -1,0 +1,27 @@
+<script>
+// Panel superadmin Open Access. Menumpang pada fungsi global aplikasi (render, run, toast, gagal, store).
+function crop169(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);
+  i.onload=()=>{const W=1280,H=720,c=document.createElement('canvas');c.width=W;c.height=H;
+    const r=Math.max(W/i.width,H/i.height),w=i.width*r,h=i.height*r;
+    c.getContext('2d').drawImage(i,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1]);};
+  i.onerror=()=>no(new Error('Gambar tidak dapat dibaca.'));i.src=u;});}
+function oaHTML(){
+  const L=D.Penugasan.map(x=>`<tr><td>${x.Thumb?`<img alt="" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.Thumb)}&sz=w200">`:'<div style="width:96px;aspect-ratio:16/9;background:#e5eeff;border-radius:6px"></div>'}</td><td><b>${esc(x.Uraian)}</b><br><label><input type="checkbox" style="width:auto" data-oa="tampil" data-id="${esc(x.ID)}"${x.Publik==='Ya'?' checked':''}> Tampilkan di halaman publik</label></td><td><label>Thumbnail 16:9<input type="file" accept="image/*" data-oa="file" data-id="${esc(x.ID)}"></label></td></tr>`).join('');
+  return `<div class="card"><label>Musik latar (tautan YouTube)<input id="oaMusik" value="${esc(D.cfg.musikUrl||'')}" placeholder="https://www.youtube.com/watch?v=..."></label><p><button data-oa="musik">Simpan musik</button></p><small>Musik diputar lewat pemutar resmi YouTube sehingga iklan tetap tampil. Pengunjung memulai musik dengan satu klik. Halaman publik: tambahkan <b>?halaman=publik</b> di akhir URL aplikasi.</small></div><div class="card scroll"><table>${L||'<tr><td>Belum ada penugasan.</td></tr>'}</table></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-oa="musik"]');if(!b)return;
+  const u=document.querySelector('#oaMusik').value.trim();b.disabled=true;
+  try{await run('apiPublik',token,'musik',{url:u});D.cfg.musikUrl=u;store.set('apip_d',D);toast('Musik latar disimpan.');}catch(x){gagal(x);}
+  b.disabled=false;
+});
+document.addEventListener('change',async e=>{
+  const t=e.target,k=t.dataset&&t.dataset.oa;if(k!=='file'&&k!=='tampil')return;
+  const x=D.Penugasan.find(r=>r.ID===t.dataset.id);if(!x)return;
+  try{
+    if(k==='file'){if(!t.files[0])return;toast('Memproses gambar…');Object.assign(x,await run('apiPublik',token,'thumb',{ID:x.ID,data:await crop169(t.files[0])}));toast('Thumbnail 16:9 tersimpan.');}
+    else{const v=t.checked?'Ya':'Tidak';await run('apiPublik',token,'tampil',{ID:x.ID,Publik:v});x.Publik=v;}
+    store.set('apip_d',D);render();
+  }catch(err){gagal(err);render();}
+});
+</script>

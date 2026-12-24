@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id"><head><base target="_top"><meta charset="utf-8"><?!= include('Stylesheet') ?></head>
+<body>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Penugasan APIP</title>
@@ -22,6 +23,9 @@ label{display:block;font-weight:600;margin-bottom:12px}
 </style>
 </head>
 <body>
+<div id="toast" role="status"></div>
+<?!= include('JavaScript') ?>
+<?!= include('OpenAccess') ?>
 <div id="app"></div><div id="msg" role="status"></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwxbX0UJA1sN93YHPDKmw_8h5_3stWdkXwIX8BTMYKKCltpmXSiq4RfjN9_dNYPGCCX1w/exec';
